@@ -23,14 +23,8 @@ param spoke2VNetName string = 'vnet-spoke2-${environment}'
 @description('Spoke 1 Application subnet name')
 param spoke1AppSubnetName string = 'ApplicationSubnet'
 
-@description('Spoke 1 Data subnet name')
-param spoke1DataSubnetName string = 'DataSubnet'
-
 @description('Spoke 2 Application subnet name')
 param spoke2AppSubnetName string = 'ApplicationSubnet'
-
-@description('Spoke 2 Data subnet name')
-param spoke2DataSubnetName string = 'DataSubnet'
 
 // Common tags
 var commonTags = {
@@ -56,19 +50,9 @@ resource spoke1AppSubnet 'Microsoft.Network/virtualNetworks/subnets@2023-09-01' 
   name: spoke1AppSubnetName
 }
 
-resource spoke1DataSubnet 'Microsoft.Network/virtualNetworks/subnets@2023-09-01' existing = {
-  parent: spoke1VNet
-  name: spoke1DataSubnetName
-}
-
 resource spoke2AppSubnet 'Microsoft.Network/virtualNetworks/subnets@2023-09-01' existing = {
   parent: spoke2VNet
   name: spoke2AppSubnetName
-}
-
-resource spoke2DataSubnet 'Microsoft.Network/virtualNetworks/subnets@2023-09-01' existing = {
-  parent: spoke2VNet
-  name: spoke2DataSubnetName
 }
 
 // Storage Accounts (Free Tier - 5GB each)
@@ -481,8 +465,8 @@ output spoke1StorageAccountName string = spoke1StorageAccount.name
 output spoke2StorageAccountName string = spoke2StorageAccount.name
 output spoke1VmName string = spoke1Vm.name
 output spoke2VmName string = spoke2Vm.name
-output spoke1VmPublicIp string = spoke1VmPublicIp.properties.ipAddress
-output spoke2VmPublicIp string = spoke2VmPublicIp.properties.ipAddress
+output spoke1VmPublicIpId string = spoke1VmPublicIp.id
+output spoke2VmPublicIpId string = spoke2VmPublicIp.id
 output spoke1WebAppName string = spoke1WebApp.name
 output spoke2WebAppName string = spoke2WebApp.name
 output spoke1AcrName string = spoke1Acr.name

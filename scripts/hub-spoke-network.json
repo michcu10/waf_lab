@@ -1,0 +1,756 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.37.4.10188",
+      "templateHash": "15969589147874103057"
+    }
+  },
+  "parameters": {
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]",
+      "metadata": {
+        "description": "The location for all resources"
+      }
+    },
+    "environment": {
+      "type": "string",
+      "defaultValue": "dev",
+      "metadata": {
+        "description": "Environment tag for resources"
+      }
+    },
+    "project": {
+      "type": "string",
+      "defaultValue": "hub-spoke",
+      "metadata": {
+        "description": "Project tag for resources"
+      }
+    },
+    "hubVNetName": {
+      "type": "string",
+      "defaultValue": "[format('vnet-hub-{0}', parameters('environment'))]",
+      "metadata": {
+        "description": "Hub VNet name"
+      }
+    },
+    "hubVNetAddressSpace": {
+      "type": "array",
+      "defaultValue": [
+        "10.0.0.0/16"
+      ],
+      "metadata": {
+        "description": "Hub VNet address space"
+      }
+    },
+    "hubGatewaySubnetAddressSpace": {
+      "type": "string",
+      "defaultValue": "10.0.0.0/27",
+      "metadata": {
+        "description": "Hub Gateway subnet address space"
+      }
+    },
+    "hubFirewallSubnetAddressSpace": {
+      "type": "string",
+      "defaultValue": "10.0.1.0/26",
+      "metadata": {
+        "description": "Hub Azure Firewall subnet address space"
+      }
+    },
+    "hubManagementSubnetAddressSpace": {
+      "type": "string",
+      "defaultValue": "10.0.2.0/24",
+      "metadata": {
+        "description": "Hub Management subnet address space"
+      }
+    },
+    "hubDmzSubnetAddressSpace": {
+      "type": "string",
+      "defaultValue": "10.0.3.0/24",
+      "metadata": {
+        "description": "Hub DMZ subnet address space"
+      }
+    },
+    "spoke1VNetName": {
+      "type": "string",
+      "defaultValue": "[format('vnet-spoke1-{0}', parameters('environment'))]",
+      "metadata": {
+        "description": "Spoke 1 VNet name"
+      }
+    },
+    "spoke1VNetAddressSpace": {
+      "type": "array",
+      "defaultValue": [
+        "10.1.0.0/16"
+      ],
+      "metadata": {
+        "description": "Spoke 1 VNet address space"
+      }
+    },
+    "spoke1AppSubnetAddressSpace": {
+      "type": "string",
+      "defaultValue": "10.1.0.0/24",
+      "metadata": {
+        "description": "Spoke 1 Application subnet address space"
+      }
+    },
+    "spoke1DataSubnetAddressSpace": {
+      "type": "string",
+      "defaultValue": "10.1.1.0/24",
+      "metadata": {
+        "description": "Spoke 1 Data subnet address space"
+      }
+    },
+    "spoke2VNetName": {
+      "type": "string",
+      "defaultValue": "[format('vnet-spoke2-{0}', parameters('environment'))]",
+      "metadata": {
+        "description": "Spoke 2 VNet name"
+      }
+    },
+    "spoke2VNetAddressSpace": {
+      "type": "array",
+      "defaultValue": [
+        "10.2.0.0/16"
+      ],
+      "metadata": {
+        "description": "Spoke 2 VNet address space"
+      }
+    },
+    "spoke2AppSubnetAddressSpace": {
+      "type": "string",
+      "defaultValue": "10.2.0.0/24",
+      "metadata": {
+        "description": "Spoke 2 Application subnet address space"
+      }
+    },
+    "spoke2DataSubnetAddressSpace": {
+      "type": "string",
+      "defaultValue": "10.2.1.0/24",
+      "metadata": {
+        "description": "Spoke 2 Data subnet address space"
+      }
+    }
+  },
+  "variables": {
+    "commonTags": {
+      "Environment": "[parameters('environment')]",
+      "Project": "[parameters('project')]",
+      "ManagedBy": "Bicep",
+      "Owner": "DevOps"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2023-09-01",
+      "name": "[parameters('hubVNetName')]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('commonTags')]",
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": "[parameters('hubVNetAddressSpace')]"
+        },
+        "subnets": [
+          {
+            "name": "GatewaySubnet",
+            "properties": {
+              "addressPrefix": "[parameters('hubGatewaySubnetAddressSpace')]"
+            }
+          },
+          {
+            "name": "AzureFirewallSubnet",
+            "properties": {
+              "addressPrefix": "[parameters('hubFirewallSubnetAddressSpace')]"
+            }
+          },
+          {
+            "name": "ManagementSubnet",
+            "properties": {
+              "addressPrefix": "[parameters('hubManagementSubnetAddressSpace')]",
+              "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', format('nsg-hub-management-{0}', parameters('environment')))]"
+              }
+            }
+          },
+          {
+            "name": "DMZSubnet",
+            "properties": {
+              "addressPrefix": "[parameters('hubDmzSubnetAddressSpace')]",
+              "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', format('nsg-hub-dmz-{0}', parameters('environment')))]"
+              }
+            }
+          }
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkSecurityGroups', format('nsg-hub-dmz-{0}', parameters('environment')))]",
+        "[resourceId('Microsoft.Network/networkSecurityGroups', format('nsg-hub-management-{0}', parameters('environment')))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2023-09-01",
+      "name": "[parameters('spoke1VNetName')]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('commonTags')]",
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": "[parameters('spoke1VNetAddressSpace')]"
+        },
+        "subnets": [
+          {
+            "name": "ApplicationSubnet",
+            "properties": {
+              "addressPrefix": "[parameters('spoke1AppSubnetAddressSpace')]",
+              "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', format('nsg-spoke1-app-{0}', parameters('environment')))]"
+              },
+              "routeTable": {
+                "id": "[resourceId('Microsoft.Network/routeTables', format('rt-spoke1-{0}', parameters('environment')))]"
+              }
+            }
+          },
+          {
+            "name": "DataSubnet",
+            "properties": {
+              "addressPrefix": "[parameters('spoke1DataSubnetAddressSpace')]",
+              "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', format('nsg-spoke1-data-{0}', parameters('environment')))]"
+              },
+              "routeTable": {
+                "id": "[resourceId('Microsoft.Network/routeTables', format('rt-spoke1-{0}', parameters('environment')))]"
+              }
+            }
+          }
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkSecurityGroups', format('nsg-spoke1-app-{0}', parameters('environment')))]",
+        "[resourceId('Microsoft.Network/networkSecurityGroups', format('nsg-spoke1-data-{0}', parameters('environment')))]",
+        "[resourceId('Microsoft.Network/routeTables', format('rt-spoke1-{0}', parameters('environment')))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2023-09-01",
+      "name": "[parameters('spoke2VNetName')]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('commonTags')]",
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": "[parameters('spoke2VNetAddressSpace')]"
+        },
+        "subnets": [
+          {
+            "name": "ApplicationSubnet",
+            "properties": {
+              "addressPrefix": "[parameters('spoke2AppSubnetAddressSpace')]",
+              "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', format('nsg-spoke2-app-{0}', parameters('environment')))]"
+              },
+              "routeTable": {
+                "id": "[resourceId('Microsoft.Network/routeTables', format('rt-spoke2-{0}', parameters('environment')))]"
+              }
+            }
+          },
+          {
+            "name": "DataSubnet",
+            "properties": {
+              "addressPrefix": "[parameters('spoke2DataSubnetAddressSpace')]",
+              "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', format('nsg-spoke2-data-{0}', parameters('environment')))]"
+              },
+              "routeTable": {
+                "id": "[resourceId('Microsoft.Network/routeTables', format('rt-spoke2-{0}', parameters('environment')))]"
+              }
+            }
+          }
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkSecurityGroups', format('nsg-spoke2-app-{0}', parameters('environment')))]",
+        "[resourceId('Microsoft.Network/networkSecurityGroups', format('nsg-spoke2-data-{0}', parameters('environment')))]",
+        "[resourceId('Microsoft.Network/routeTables', format('rt-spoke2-{0}', parameters('environment')))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2023-09-01",
+      "name": "[format('nsg-hub-management-{0}', parameters('environment'))]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('commonTags')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "AllowRDPFromHub",
+            "properties": {
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourcePortRange": "*",
+              "destinationPortRange": "3389",
+              "sourceAddressPrefix": "[parameters('hubVNetAddressSpace')[0]]",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "AllowSSHFromHub",
+            "properties": {
+              "priority": 110,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourcePortRange": "*",
+              "destinationPortRange": "22",
+              "sourceAddressPrefix": "[parameters('hubVNetAddressSpace')[0]]",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "DenyAllInbound",
+            "properties": {
+              "priority": 4096,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2023-09-01",
+      "name": "[format('nsg-hub-dmz-{0}', parameters('environment'))]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('commonTags')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "AllowHTTP",
+            "properties": {
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourcePortRange": "*",
+              "destinationPortRange": "80",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "AllowHTTPS",
+            "properties": {
+              "priority": 110,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourcePortRange": "*",
+              "destinationPortRange": "443",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "DenyAllInbound",
+            "properties": {
+              "priority": 4096,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2023-09-01",
+      "name": "[format('nsg-spoke1-app-{0}', parameters('environment'))]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('commonTags')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "AllowHTTP",
+            "properties": {
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourcePortRange": "*",
+              "destinationPortRange": "80",
+              "sourceAddressPrefix": "[parameters('hubVNetAddressSpace')[0]]",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "AllowHTTPS",
+            "properties": {
+              "priority": 110,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourcePortRange": "*",
+              "destinationPortRange": "443",
+              "sourceAddressPrefix": "[parameters('hubVNetAddressSpace')[0]]",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "AllowInternalCommunication",
+            "properties": {
+              "priority": 120,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "*",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "[parameters('spoke1VNetAddressSpace')[0]]",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "DenyAllInbound",
+            "properties": {
+              "priority": 4096,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2023-09-01",
+      "name": "[format('nsg-spoke1-data-{0}', parameters('environment'))]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('commonTags')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "AllowFromAppSubnet",
+            "properties": {
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "*",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "[parameters('spoke1AppSubnetAddressSpace')]",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "AllowFromHub",
+            "properties": {
+              "priority": 110,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "*",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "[parameters('hubVNetAddressSpace')[0]]",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "DenyAllInbound",
+            "properties": {
+              "priority": 4096,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2023-09-01",
+      "name": "[format('nsg-spoke2-app-{0}', parameters('environment'))]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('commonTags')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "AllowHTTP",
+            "properties": {
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourcePortRange": "*",
+              "destinationPortRange": "80",
+              "sourceAddressPrefix": "[parameters('hubVNetAddressSpace')[0]]",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "AllowHTTPS",
+            "properties": {
+              "priority": 110,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourcePortRange": "*",
+              "destinationPortRange": "443",
+              "sourceAddressPrefix": "[parameters('hubVNetAddressSpace')[0]]",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "AllowInternalCommunication",
+            "properties": {
+              "priority": 120,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "*",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "[parameters('spoke2VNetAddressSpace')[0]]",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "DenyAllInbound",
+            "properties": {
+              "priority": 4096,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2023-09-01",
+      "name": "[format('nsg-spoke2-data-{0}', parameters('environment'))]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('commonTags')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "AllowFromAppSubnet",
+            "properties": {
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "*",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "[parameters('spoke2AppSubnetAddressSpace')]",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "AllowFromHub",
+            "properties": {
+              "priority": 110,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "*",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "[parameters('hubVNetAddressSpace')[0]]",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "DenyAllInbound",
+            "properties": {
+              "priority": 4096,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/routeTables",
+      "apiVersion": "2023-09-01",
+      "name": "[format('rt-spoke1-{0}', parameters('environment'))]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('commonTags')]",
+      "properties": {
+        "routes": [
+          {
+            "name": "ToHub",
+            "properties": {
+              "addressPrefix": "0.0.0.0/0",
+              "nextHopType": "VirtualAppliance",
+              "nextHopIpAddress": "10.0.1.4"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/routeTables",
+      "apiVersion": "2023-09-01",
+      "name": "[format('rt-spoke2-{0}', parameters('environment'))]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('commonTags')]",
+      "properties": {
+        "routes": [
+          {
+            "name": "ToHub",
+            "properties": {
+              "addressPrefix": "0.0.0.0/0",
+              "nextHopType": "VirtualAppliance",
+              "nextHopIpAddress": "10.0.1.4"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks/virtualNetworkPeerings",
+      "apiVersion": "2023-09-01",
+      "name": "[format('{0}/{1}', parameters('hubVNetName'), 'hub-to-spoke1')]",
+      "properties": {
+        "remoteVirtualNetwork": {
+          "id": "[resourceId('Microsoft.Network/virtualNetworks', parameters('spoke1VNetName'))]"
+        },
+        "allowVirtualNetworkAccess": true,
+        "allowForwardedTraffic": true,
+        "allowGatewayTransit": true,
+        "useRemoteGateways": false
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('hubVNetName'))]",
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('spoke1VNetName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks/virtualNetworkPeerings",
+      "apiVersion": "2023-09-01",
+      "name": "[format('{0}/{1}', parameters('spoke1VNetName'), 'spoke1-to-hub')]",
+      "properties": {
+        "remoteVirtualNetwork": {
+          "id": "[resourceId('Microsoft.Network/virtualNetworks', parameters('hubVNetName'))]"
+        },
+        "allowVirtualNetworkAccess": true,
+        "allowForwardedTraffic": true,
+        "allowGatewayTransit": false,
+        "useRemoteGateways": false
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('hubVNetName'))]",
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('spoke1VNetName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks/virtualNetworkPeerings",
+      "apiVersion": "2023-09-01",
+      "name": "[format('{0}/{1}', parameters('hubVNetName'), 'hub-to-spoke2')]",
+      "properties": {
+        "remoteVirtualNetwork": {
+          "id": "[resourceId('Microsoft.Network/virtualNetworks', parameters('spoke2VNetName'))]"
+        },
+        "allowVirtualNetworkAccess": true,
+        "allowForwardedTraffic": true,
+        "allowGatewayTransit": true,
+        "useRemoteGateways": false
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('hubVNetName'))]",
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('spoke2VNetName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks/virtualNetworkPeerings",
+      "apiVersion": "2023-09-01",
+      "name": "[format('{0}/{1}', parameters('spoke2VNetName'), 'spoke2-to-hub')]",
+      "properties": {
+        "remoteVirtualNetwork": {
+          "id": "[resourceId('Microsoft.Network/virtualNetworks', parameters('hubVNetName'))]"
+        },
+        "allowVirtualNetworkAccess": true,
+        "allowForwardedTraffic": true,
+        "allowGatewayTransit": false,
+        "useRemoteGateways": false
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('hubVNetName'))]",
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('spoke2VNetName'))]"
+      ]
+    }
+  ],
+  "outputs": {
+    "hubVNetName": {
+      "type": "string",
+      "value": "[parameters('hubVNetName')]"
+    },
+    "hubVNetId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Network/virtualNetworks', parameters('hubVNetName'))]"
+    },
+    "spoke1VNetName": {
+      "type": "string",
+      "value": "[parameters('spoke1VNetName')]"
+    },
+    "spoke1VNetId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Network/virtualNetworks', parameters('spoke1VNetName'))]"
+    },
+    "spoke2VNetName": {
+      "type": "string",
+      "value": "[parameters('spoke2VNetName')]"
+    },
+    "spoke2VNetId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Network/virtualNetworks', parameters('spoke2VNetName'))]"
+    },
+    "hubVNetAddressSpace": {
+      "type": "array",
+      "value": "[reference(resourceId('Microsoft.Network/virtualNetworks', parameters('hubVNetName')), '2023-09-01').addressSpace.addressPrefixes]"
+    },
+    "spoke1VNetAddressSpace": {
+      "type": "array",
+      "value": "[reference(resourceId('Microsoft.Network/virtualNetworks', parameters('spoke1VNetName')), '2023-09-01').addressSpace.addressPrefixes]"
+    },
+    "spoke2VNetAddressSpace": {
+      "type": "array",
+      "value": "[reference(resourceId('Microsoft.Network/virtualNetworks', parameters('spoke2VNetName')), '2023-09-01').addressSpace.addressPrefixes]"
+    }
+  }
+}

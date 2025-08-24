@@ -143,14 +143,8 @@ PARAMETERS_JSON=$(cat <<EOF
   "spoke1AppSubnetName": {
     "value": "ApplicationSubnet"
   },
-  "spoke1DataSubnetName": {
-    "value": "DataSubnet"
-  },
   "spoke2AppSubnetName": {
     "value": "ApplicationSubnet"
-  },
-  "spoke2DataSubnetName": {
-    "value": "DataSubnet"
   }
 }
 EOF
@@ -176,8 +170,8 @@ if az deployment group create \
      SPOKE2_STORAGE=$(az deployment group show --resource-group "$RESOURCE_GROUP" --name "$DEPLOYMENT_NAME" --query "properties.outputs.spoke2StorageAccountName.value" -o tsv)
      SPOKE1_VM=$(az deployment group show --resource-group "$RESOURCE_GROUP" --name "$DEPLOYMENT_NAME" --query "properties.outputs.spoke1VmName.value" -o tsv)
      SPOKE2_VM=$(az deployment group show --resource-group "$RESOURCE_GROUP" --name "$DEPLOYMENT_NAME" --query "properties.outputs.spoke2VmName.value" -o tsv)
-     SPOKE1_VM_IP=$(az deployment group show --resource-group "$RESOURCE_GROUP" --name "$DEPLOYMENT_NAME" --query "properties.outputs.spoke1VmPublicIp.value" -o tsv)
-     SPOKE2_VM_IP=$(az deployment group show --resource-group "$RESOURCE_GROUP" --name "$DEPLOYMENT_NAME" --query "properties.outputs.spoke2VmPublicIp.value" -o tsv)
+     SPOKE1_VM_IP_ID=$(az deployment group show --resource-group "$RESOURCE_GROUP" --name "$DEPLOYMENT_NAME" --query "properties.outputs.spoke1VmPublicIpId.value" -o tsv)
+     SPOKE2_VM_IP_ID=$(az deployment group show --resource-group "$RESOURCE_GROUP" --name "$DEPLOYMENT_NAME" --query "properties.outputs.spoke2VmPublicIpId.value" -o tsv)
      SPOKE1_WEB=$(az deployment group show --resource-group "$RESOURCE_GROUP" --name "$DEPLOYMENT_NAME" --query "properties.outputs.spoke1WebAppName.value" -o tsv)
      SPOKE2_WEB=$(az deployment group show --resource-group "$RESOURCE_GROUP" --name "$DEPLOYMENT_NAME" --query "properties.outputs.spoke2WebAppName.value" -o tsv)
      SPOKE1_ACR=$(az deployment group show --resource-group "$RESOURCE_GROUP" --name "$DEPLOYMENT_NAME" --query "properties.outputs.spoke1AcrName.value" -o tsv)
@@ -189,8 +183,8 @@ if az deployment group create \
      print_output "Spoke 2 Storage Account: $SPOKE2_STORAGE"
      print_output "Spoke 1 VM: $SPOKE1_VM"
      print_output "Spoke 2 VM: $SPOKE2_VM"
-     print_output "Spoke 1 VM Public IP: $SPOKE1_VM_IP"
-     print_output "Spoke 2 VM Public IP: $SPOKE2_VM_IP"
+     print_output "Spoke 1 VM Public IP ID: $SPOKE1_VM_IP_ID"
+     print_output "Spoke 2 VM Public IP ID: $SPOKE2_VM_IP_ID"
      print_output "Spoke 1 Web App: $SPOKE1_WEB"
      print_output "Spoke 2 Web App: $SPOKE2_WEB"
      print_output "Spoke 1 Container Registry: $SPOKE1_ACR"
