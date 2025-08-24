@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "value": "eastus"
+    },
+    "environment": {
+      "value": "dev"
+    },
+    "project": {
+      "value": "hub-spoke"
+    },
+    "adminUsername": {
+      "value": "azureuser"
+    },
+    "adminPassword": {
+      "value": "P@ssw0rd123!"
+    },
+    "spoke1VNetName": {
+      "value": "vnet-spoke1-dev"
+    },
+    "spoke2VNetName": {
+      "value": "vnet-spoke2-dev"
+    },
+    "spoke1AppSubnetName": {
+      "value": "ApplicationSubnet"
+    },
+    "spoke1DataSubnetName": {
+      "value": "DataSubnet"
+    },
+    "spoke2AppSubnetName": {
+      "value": "ApplicationSubnet"
+    },
+    "spoke2DataSubnetName": {
+      "value": "DataSubnet"
+    }
+  }
+}

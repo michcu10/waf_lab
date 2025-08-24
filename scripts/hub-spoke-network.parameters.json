@@ -1,0 +1,60 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environment": {
+      "value": "dev"
+    },
+    "project": {
+      "value": "hub-spoke"
+    },
+    "hubVNetName": {
+      "value": "vnet-hub-dev"
+    },
+    "hubVNetAddressSpace": {
+      "value": [
+        "10.0.0.0/16"
+      ]
+    },
+    "hubGatewaySubnetAddressSpace": {
+      "value": "10.0.0.0/27"
+    },
+    "hubFirewallSubnetAddressSpace": {
+      "value": "10.0.1.0/26"
+    },
+    "hubManagementSubnetAddressSpace": {
+      "value": "10.0.2.0/24"
+    },
+    "hubDmzSubnetAddressSpace": {
+      "value": "10.0.3.0/24"
+    },
+    "spoke1VNetName": {
+      "value": "vnet-spoke1-dev"
+    },
+    "spoke1VNetAddressSpace": {
+      "value": [
+        "10.1.0.0/16"
+      ]
+    },
+    "spoke1AppSubnetAddressSpace": {
+      "value": "10.1.0.0/24"
+    },
+    "spoke1DataSubnetAddressSpace": {
+      "value": "10.1.1.0/24"
+    },
+    "spoke2VNetName": {
+      "value": "vnet-spoke2-dev"
+    },
+    "spoke2VNetAddressSpace": {
+      "value": [
+        "10.2.0.0/16"
+      ]
+    },
+    "spoke2AppSubnetAddressSpace": {
+      "value": "10.2.0.0/24"
+    },
+    "spoke2DataSubnetAddressSpace": {
+      "value": "10.2.1.0/24"
+    }
+  }
+}
